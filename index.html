@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HALLOWEENTOWN RADIO</title>
+  <style>
+    :root {
+      --wall: #07090e;
+      --wood: #241916;
+      --wood-dark: #140d0b;
+      --brass: #c9a25d;
+      --bone: #ebe6db;
+      --muted: #9aa4b6;
+      --moon: #9dc6eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--wall);
+      background-image:
+        linear-gradient(180deg, rgba(7, 9, 14, 0.35) 0%, rgba(7, 9, 14, 0.86) 82%, #05060a 100%),
+        url("./bg-hill.webp");
+      background-size: cover;
+      background-position: center bottom;
+      background-repeat: no-repeat;
+      background-attachment: scroll;
+      color: var(--bone);
+      font-family: "Courier New", ui-monospace, Menlo, monospace;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .room {
+      width: min(1120px, 100%);
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.85fr);
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .room { grid-template-columns: 1fr; }
+    }
+
+    /* Gothic-trimmed console TV cabinet */
+    .console-tv {
+      background: linear-gradient(160deg, #332420, var(--wood) 45%, var(--wood-dark));
+      border: 2px solid #594139;
+      border-radius: 10px 10px 26px 26px;
+      padding: 22px;
+      position: relative;
+      box-shadow:
+        0 34px 90px rgba(0, 0, 0, 0.88),
+        inset 0 0 0 1px rgba(201, 162, 93, 0.28),
+        inset 0 2px 0 rgba(255, 235, 210, 0.08);
+    }
+    .console-tv::before,
+    .console-tv::after {
+      content: "";
+      position: absolute;
+      top: 10px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--brass);
+      box-shadow: 0 0 0 1px #0d0a09;
+    }
+    .console-tv::before { left: 10px; }
+    .console-tv::after { right: 10px; }
+
+    .bezel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(201, 162, 93, 0.35);
+    }
+    .title {
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: clamp(17px, 2.4vw, 24px);
+      color: var(--bone);
+      text-shadow: 2px 2px 0 #000;
+    }
+    .power-btn {
+      background: #14171f;
+      color: var(--brass);
+      border: 1px solid rgba(201, 162, 93, 0.65);
+      clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+      padding: 7px 18px;
+      font: inherit;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+    }
+    .power-btn:hover { color: var(--bone); border-color: var(--moon); }
+
+    .crt-shell {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #030406;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 6px solid #10131a;
+      box-shadow:
+        inset 0 0 70px rgba(0, 0, 0, 0.95),
+        0 0 0 2px rgba(201, 162, 93, 0.25);
+      isolation: isolate;
+    }
+    .crt-shell.off iframe,
+    .crt-shell.off .hud { opacity: 0; pointer-events: none; }
+    .crt-shell.off::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, #020304 65%);
+    }
+    iframe {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      transition: opacity 0.25s ease;
+    }
+
+    /* Forced HUD layer above the video (pass-through clicks) */
+    .hud {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      transform: translateZ(0);
+      transition: opacity 0.25s ease;
+    }
+    .crt-fx {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.52) 100%),
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.04) 0 1px,
+          transparent 1px 3px
+        );
+    }
+    .hud-top,
+    .hud-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      letter-spacing: 0.09em;
+      color: var(--bone);
+      text-shadow: 0 1px 3px #000;
+    }
+    .hud-top {
+      top: 0;
+      background: linear-gradient(to bottom, rgba(5, 7, 12, 0.78), rgba(5, 7, 12, 0));
+    }
+    .hud-bottom {
+      bottom: 0;
+      background: linear-gradient(to top, rgba(5, 7, 12, 0.78), rgba(5, 7, 12, 0));
+    }
+    .rec {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border: 1px solid rgba(201, 162, 93, 0.45);
+      background: rgba(7, 9, 14, 0.75);
+      border-radius: 4px;
+    }
+    .rec-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #d95d6c;
+      box-shadow: 0 0 8px rgba(217, 93, 108, 0.85);
+    }
+    .static-flash {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+      opacity: 0;
+      background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.22) 0 2px, transparent 2px 4px);
+      transition: opacity 0.14s ease;
+    }
+    .static-flash.on { opacity: 1; }
+
+    /* Gothic Now Playing reliquary bar */
+    .now-playing {
+      margin-top: 16px;
+      padding: 14px 18px;
+      background:
+        linear-gradient(180deg, rgba(201, 162, 93, 0.14), rgba(9, 11, 17, 0.92) 38%);
+      border: 1px solid rgba(201, 162, 93, 0.55);
+      clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 14px, 100% 100%, 0 100%, 0 14px);
+      box-shadow: inset 0 0 0 1px rgba(235, 230, 219, 0.08);
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+    .track { font-size: 14px; font-weight: 700; letter-spacing: 0.04em; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .yt-link {
+      color: var(--brass);
+      text-decoration: none;
+      border: 1px solid rgba(201, 162, 93, 0.6);
+      background: rgba(16, 20, 30, 0.9);
+      clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
+      padding: 7px 15px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+    .yt-link:hover { border-color: var(--moon); color: var(--moon); }
+
+    /* Gothic spire-framed Side Deck */
+    .rack-wrap {
+      filter: drop-shadow(0 24px 55px rgba(0, 0, 0, 0.8));
+    }
+    .rack {
+      background:
+        linear-gradient(180deg, rgba(201, 162, 93, 0.14), rgba(13, 17, 26, 0.95) 20%);
+      border: 1px solid rgba(201, 162, 93, 0.45);
+      clip-path: polygon(50% 0, 100% 42px, 100% 100%, 0 100%, 0 42px);
+      padding: 54px 18px 20px;
+      position: relative;
+    }
+    .rack::before {
+      content: "✦";
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--brass);
+      font-size: 15px;
+    }
+    .rack-head {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--brass);
+      text-align: center;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(201, 162, 93, 0.25);
+    }
+    .info-box {
+      background: rgba(20, 25, 37, 0.94);
+      border: 1px solid rgba(201, 162, 93, 0.35);
+      clip-path: polygon(0 10px, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+      padding: 14px 14px 12px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--bone);
+      box-shadow: inset 0 1px 0 rgba(235, 230, 219, 0.14);
+    }
+    .info-box p { margin: 0 0 10px; }
+    .info-box p:last-child { margin-bottom: 0; color: var(--muted); }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .action-btn {
+      width: 100%;
+      text-align: left;
+      background: linear-gradient(180deg, #242d40, #131823);
+      color: var(--bone);
+      border: 1px solid rgba(157, 198, 235, 0.35);
+      clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
+      padding: 11px 18px;
+      font: inherit;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: transform 0.08s ease, color 0.15s ease;
+    }
+    .action-btn:hover { color: var(--brass); }
+    .action-btn:active { transform: translateY(2px); }
+  </style>
+</head>
+<body>
+  <main class="room">
+    <section class="console-tv">
+      <div class="bezel-top">
+        <div class="title">HALLOWEENTOWN RADIO</div>
+        <button id="powerBtn" class="power-btn" type="button">PWR: ON</button>
+      </div>
+
+      <div id="crt" class="crt-shell">
+        <iframe id="player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+
+        <div class="hud" aria-hidden="true">
+          <div class="crt-fx"></div>
+          <div class="hud-top">
+            <span class="rec"><span class="rec-dot"></span><span id="chLabel">LIVE QUEUE</span></span>
+            <span>VHS · SP</span>
+          </div>
+          <div class="hud-bottom">
+            <span>BR 28°C · SCREEN -4°C</span>
+          </div>
+        </div>
+
+        <div id="static" class="static-flash"></div>
+      </div>
+
+      <div class="now-playing">
+        <div>
+          <div id="trackTitle" class="track">Collaborative Playlist Feed</div>
+          <div id="trackNote" class="note">Updates automatically whenever new videos are added to the YouTube playlist.</div>
+        </div>
+        <a id="playlistLink" class="yt-link" target="_blank" rel="noopener">OPEN ON YOUTUBE</a>
+      </div>
+    </section>
+
+    <div class="rack-wrap">
+      <aside class="rack">
+        <div class="rack-head">SIGNAL NOTES</div>
+        <div class="info-box">
+          <p><strong>Auto-Synced Queue:</strong> The TV tunes straight into your shared YouTube playlist—use the YouTube player’s own next/queue controls to flip through tracks.</p>
+          <p>Any video he adds to the playlist will appear here on future visits without re-uploading <code>index.html</code>.</p>
+        </div>
+        <div class="actions">
+          <button id="reloadBtn" class="action-btn" type="button">↻ Retune Playlist</button>
+          <button id="shuffleBtn" class="action-btn" type="button">⇄ Retune (Shuffled)</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const PLAYLIST_ID = "PLZgUyg7PfIDs";
+
+    let powered = true;
+    let shuffled = false;
+
+    const crt = document.getElementById("crt");
+    const player = document.getElementById("player");
+    const staticEl = document.getElementById("static");
+    const powerBtn = document.getElementById("powerBtn");
+    const playlistLink = document.getElementById("playlistLink");
+
+    playlistLink.href = `https://www.youtube.com/playlist?list=${encodeURIComponent(PLAYLIST_ID)}`;
+
+    function loadFeed(useShuffle = shuffled) {
+      shuffled = useShuffle;
+      staticEl.classList.add("on");
+      setTimeout(() => staticEl.classList.remove("on"), 220);
+
+      const shuffleParam = shuffled ? "&shuffle=1" : "";
+      player.src = `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(PLAYLIST_ID)}&rel=0${shuffleParam}`;
+      document.getElementById("chLabel").textContent = shuffled ? "SHUFFLE" : "LIVE QUEUE";
+    }
+
+    powerBtn.onclick = () => {
+      powered = !powered;
+      crt.classList.toggle("off", !powered);
+      powerBtn.textContent = powered ? "PWR: ON" : "PWR: OFF";
+      if (!powered) {
+        player.src = "";
+      } else {
+        loadFeed(shuffled);
+      }
+    };
+
+    document.getElementById("reloadBtn").onclick = () => {
+      powered = true;
+      crt.classList.remove("off");
+      powerBtn.textContent = "PWR: ON";
+      loadFeed(false);
+    };
+
+    document.getElementById("shuffleBtn").onclick = () => {
+      powered = true;
+      crt.classList.remove("off");
+      powerBtn.textContent = "PWR: ON";
+      loadFeed(true);
+    };
+
+    loadFeed(false);
+  </script>
+</body>
+</html>
